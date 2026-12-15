@@ -8,3 +8,6 @@ coverage
 dist
 *.log
 .DS_Store
+
+# Local backup files
+*.backup
