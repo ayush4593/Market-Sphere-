@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -12,7 +12,7 @@ import extendedRoutes from "./extended";
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: process.env.WEB_ORIGIN || "http://localhost:3000", credentials: true }));
+app.use(cors({ origin: [process.env.WEB_ORIGIN || "http://localhost:3000", "http://localhost:3001"], credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 
@@ -217,3 +217,4 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 const server = app.listen(4000, () => console.log("MarketSphere API listening on :4000"));
 process.on("SIGTERM", async () => { server.close(); await prisma.$disconnect(); });
 export default app;
+
