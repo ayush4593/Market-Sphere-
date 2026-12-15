@@ -1,0 +1,96 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marketsphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replace_with_a_strong_local_password}
+      POSTGRES_DB: ${POSTGRES_DB:-marketsphere}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}""]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+
+  api:
+    build: ./apps/api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-marketsphere}:${POSTGRES_PASSWORD:-replace_with_a_strong_local_password}@postgres:5432/${POSTGRES_DB:-marketsphere}?schema=public
+      REDIS_URL: redis://redis:6379
+      RECOMMENDATION_URL: http://recommendations:8000
+    ports: ["4000:4000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 768m
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run db:seed && npm run start"
+    networks: [internal, edge]
+
+  recommendations:
+    build: ./services/recommendations
+    ports: ["8000:8000"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  pricing:
+    build: ./services/pricing
+    ports: ["8200:8200"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8200/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  agent:
+    build: ./services/agent
+    ports: ["8100:8100"]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    ports: ["3000:3000"]
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    networks: [edge]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+    internal: true
+  edge:

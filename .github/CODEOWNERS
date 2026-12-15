@@ -1,0 +1,6 @@
+* @repository-owner
+/apps/api/ @repository-owner
+/apps/api/prisma/ @repository-owner
+/services/ @repository-owner
+/prompts/ @repository-owner
+/evaluations/ @repository-owner

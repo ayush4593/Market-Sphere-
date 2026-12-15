@@ -1,0 +1,18 @@
+{
+  "info": {"name":"MarketSphere Project 04 API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:4000/api"},{"key":"token","value":""},{"key":"productId","value":"replace-with-product-uuid"},{"key":"orderId","value":"replace-with-order-uuid"}],
+  "item":[
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}},
+    {"name":"OpenAPI","request":{"method":"GET","url":"{{baseUrl}}/api/docs"}},
+    {"name":"Register customer","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Demo Customer\",\"email\":\"new-customer@example.test\",\"password\":\"StrongPassword123\"}"},"url":"{{baseUrl}}/auth/register"}},
+    {"name":"Login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"customer@marketsphere.local\",\"password\":\"Customer@12345\"}"},"url":"{{baseUrl}}/auth/login"}},
+    {"name":"Products search","request":{"method":"GET","url":"{{baseUrl}}/products?q=demo&page=1&limit=12"}},
+    {"name":"Own cart","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/cart"}},
+    {"name":"Create reservation","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"productId\":\"{{productId}}\",\"quantity\":1,\"idempotencyKey\":\"reservation-demo-0001\"}"},"url":"{{baseUrl}}/inventory/reservations"}},
+    {"name":"Checkout","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"idempotencyKey\":\"checkout-demo-0001\"}"},"url":"{{baseUrl}}/checkout"}},
+    {"name":"Order detail","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/orders/{{orderId}}"}},
+    {"name":"Return request","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"reason\":\"Item did not meet expectations\"}"},"url":"{{baseUrl}}/orders/{{orderId}}/returns"}},
+    {"name":"AI assistant","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"question\":\"Summarize my recent orders\"}"},"url":"{{baseUrl}}/ai/assistant"}},
+    {"name":"Logout","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"refreshToken\":\"replace-refresh-token\"}"},"url":"{{baseUrl}}/auth/logout"}}
+  ]
+}
