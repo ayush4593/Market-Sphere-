@@ -31,6 +31,43 @@ type Cart = {
   }[];
 };
 
+// Product images selected according to product names.
+function getProductImage(name: string) {
+  const n = name.toLowerCase();
+
+  if (n.includes("lamp") || n.includes("light"))
+    return "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=900&q=85";
+
+  if (n.includes("mouse"))
+    return "https://images.unsplash.com/photo-1527814050087-3793815479db?w=900&q=85";
+
+  if (n.includes("backpack") || n.includes("bag"))
+    return "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900&q=85";
+
+  if (n.includes("earbud") || n.includes("headphone"))
+    return "https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=900&q=85";
+
+  if (n.includes("watch"))
+    return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&q=85";
+
+  if (n.includes("speaker"))
+    return "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=900&q=85";
+
+  if (n.includes("keyboard"))
+    return "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900&q=85";
+
+  if (n.includes("phone") || n.includes("mobile"))
+    return "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=900&q=85";
+
+  if (n.includes("laptop"))
+    return "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=900&q=85";
+
+  if (n.includes("shirt") || n.includes("fashion"))
+    return "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900&q=85";
+
+  return "https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=900&q=85";
+}
+
 export default function Home() {
   const [mode, setMode] = useState<"store" | "login" | "register">("store");
   const [user, setUser] = useState<User | null>(null);
@@ -131,7 +168,7 @@ export default function Home() {
         });
       }, 100);
     } catch {
-      // Error is already displayed by loadCart.
+      // Error is already displayed.
     }
   }
 
@@ -382,13 +419,11 @@ export default function Home() {
         `Order ${result.orderNumber} placed. ${result.paymentNote || ""}`
       );
 
-      // Reload cart only after successful checkout response.
       await loadCart();
       await loadProducts(query);
       await loadOrders();
     } catch (e) {
       setNotice((e as Error).message);
-      // Keep the existing cart visible if checkout fails.
     } finally {
       setBusy(false);
     }
@@ -432,10 +467,7 @@ export default function Home() {
             </button>
           ) : (
             <>
-              <button
-                className="outline"
-                onClick={() => setMode("login")}
-              >
+              <button className="outline" onClick={() => setMode("login")}>
                 Login
               </button>
               <button onClick={() => setMode("register")}>
@@ -582,9 +614,41 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="hero-art">
-              <div className="art-circle">MS</div>
-              <div className="floating-card">
+            <div
+              className="hero-art"
+              style={{
+                position: "relative",
+                overflow: "hidden",
+                minHeight: "280px",
+                borderRadius: "24px",
+                background: "#e8eadc",
+              }}
+            >
+              <img
+                src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200&q=90"
+                alt="Electronics and shopping collection"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  minHeight: "280px",
+                  objectFit: "cover",
+                  display: "block",
+                  borderRadius: "24px",
+                }}
+              />
+              <div
+                className="floating-card"
+                style={{
+                  position: "absolute",
+                  bottom: "18px",
+                  left: "18px",
+                  background: "rgba(255,255,255,0.94)",
+                  padding: "16px 20px",
+                  borderRadius: "14px",
+                  color: "#263b2b",
+                  boxShadow: "0 8px 25px rgba(0,0,0,0.12)",
+                }}
+              >
                 ✦ Curated finds
                 <br />
                 <b>Made for everyday</b>
@@ -615,10 +679,29 @@ export default function Home() {
             </div>
 
             <div className="products">
-              {products.map((p, i) => (
+              {products.map((p) => (
                 <article className="product" key={p.id}>
-                  <div className={`product-art art-${i % 4}`}>
-                    <span>{["✧", "◈", "▧", "✦"][i % 4]}</span>
+                  <div
+                    className="product-art"
+                    style={{
+                      height: "220px",
+                      overflow: "hidden",
+                      background: "#f1f0e8",
+                      borderRadius: "16px 16px 0 0",
+                    }}
+                  >
+                    <img
+                      src={getProductImage(p.name)}
+                      alt={p.name}
+                      loading="lazy"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block",
+                        transition: "transform 0.35s ease",
+                      }}
+                    />
                   </div>
 
                   <div className="product-info">
@@ -653,6 +736,53 @@ export default function Home() {
                 No products found. Try another search.
               </div>
             )}
+          </section>
+
+          <section
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: "18px",
+              margin: "30px auto",
+              maxWidth: "1200px",
+              padding: "0 20px",
+            }}
+          >
+            <div
+              style={{
+                background: "#e8eddf",
+                padding: "24px",
+                borderRadius: "18px",
+                color: "#294832",
+              }}
+            >
+              <h3>🚚 Fast & Free Delivery</h3>
+              <p>Convenient delivery for your orders.</p>
+            </div>
+
+            <div
+              style={{
+                background: "#e9eee6",
+                padding: "24px",
+                borderRadius: "18px",
+                color: "#294832",
+              }}
+            >
+              <h3>✓ Secure Shopping</h3>
+              <p>A simple and trusted shopping experience.</p>
+            </div>
+
+            <div
+              style={{
+                background: "#f0eee3",
+                padding: "24px",
+                borderRadius: "18px",
+                color: "#294832",
+              }}
+            >
+              <h3>↻ Easy Returns</h3>
+              <p>Manage eligible return requests with ease.</p>
+            </div>
           </section>
 
           {user && (
@@ -853,8 +983,7 @@ export default function Home() {
                     <hr />
 
                     <p className="cart-total">
-                      Total{" "}
-                      <b>₹{total.toLocaleString("en-IN")}</b>
+                      Total <b>₹{total.toLocaleString("en-IN")}</b>
                     </p>
 
                     <button onClick={checkout} disabled={busy}>
